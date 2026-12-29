@@ -1,0 +1,321 @@
+diff --git a/packages/app/memory_harnesses.blood b/packages/app/memory_harnesses.blood
+index f1c3958f..0b0d1b4b 100644
+--- a/packages/app/memory_harnesses.blood
++++ b/packages/app/memory_harnesses.blood
+@@ -133,16 +133,16 @@ priv fn use_harness(kind: protocol.HarnessToolKind, title: str, path: str, outpu
+ }
+ 
+ priv fn plan(done: u64) -> MemoryStep {
+-    .Plan { steps: [protocol.PlanStep { text: text.clone(), state: if n < done { .Done } else if n == done { .Working } else { .Pending } } for (n, text) in [(0u64, "Read the parser"), (1, "Fix the sign"), (2, "Run the tests")]] }
++    .Plan { steps: [protocol.PlanStep { text: text.clone(), state: if n < done { .Done } else if n == done { .Working } else { .Pending } } for (n, text) in [(0u64, "Read the parser"), (1, "Fix the sign"), (2, "Add a test and run it")]] }
+ }
+ 
+ priv fn harness_steps() -> Vec<MemoryStep> {
+     let steps = think("I should look at the parser first.")
+     steps.push(plan(0))
+-    steps.append_move(say("I'll read the parser, then fix it."))
++    steps.append_move(say("I'll read the parser first, then fix the sign and run the tests."))
+     steps.push(.Use { calls: [use_harness(.Read, "Read src/parser.c", "src/parser.c", "static int parse_number(struct parser *p)\n", "")] })
+     steps.push(plan(1))
+-    let edit = use_harness(.Edit, "Edit src/parser.c", "src/parser.c", "Edited", "@@ -1,1 +1,1 @@\n-int sign = 1;\n+int sign = read_sign(p);\n")
++    let edit = use_harness(.Edit, "Edit src/parser.c", "src/parser.c", "Edited", "@@ -12,5 +12,7 @@\n \tint sign = 1;\n \tint value = 0;\n-\tif (*text == '+')\n+\tif (*text == '-')\n+\t\tsign = -1;\n+\tif (*text == '-' || *text == '+')\n \t\ttext++;\n")
+     edit.call.asks = true
+     edit.call.detail.reason = "The harness asks"
+     edit.call.detail.choices = [
+diff --git a/packages/app/memory_tools.blood b/packages/app/memory_tools.blood
+index 59cc4a0d..7eec06d2 100644
+--- a/packages/app/memory_tools.blood
++++ b/packages/app/memory_tools.blood
+@@ -137,7 +137,7 @@ pub fn MemoryWorld.showcase() -> MemoryWorld {
+     w.accounts[0].models.models.push(protocol.ModelInfo { id: HANDY.clone(), name: "Handy (uses tools)" })
+     let all = w.tool_thread("Fix the negative number test", "The test for negative numbers fails. Can you fix it?")
+     w.add_part(all, .Reasoning { text: "**Finding the cause**\n\nThe test expects -12 and gets 0. I'll read the parser and run the test." })
+-    w.add_part(all, .Text { text: "I'll start with the parser and its test. Send me any message to see me work and ask. With the word **long**, **window** or **fail** in it, I ask in a special way." })
++    w.add_part(all, .Text { text: "I'll start with the parser and its test." })
+     w.add_call(all, use_path("read", "src/parser.c", SOURCE))
+     w.add_call(all, use_path("list", ".", "Makefile\nsrc/\ntest/\n"))
+     w.add_call(all, MemoryUse { tool: "search", arguments: std.json.encode(SearchOf { pattern: "parse_number", path: "src" }), call: MemoryCall { detail: protocol.ToolDetail { question: "src", output: "src/parser.c:5: static int parse_number(struct parser *p)\n" } } })
+@@ -145,27 +145,20 @@ pub fn MemoryWorld.showcase() -> MemoryWorld {
+     w.add_part(all, .Text { text: "The sign is never read. I'll fix that, and note it in the change log." })
+     w.add_call(all, use_edit("src/parser.c", PARSER_DIFF))
+     let log = use_edit("CHANGES.md", "@@ -1,2 +1,3 @@\n # Changes\n \n+- Negative numbers are read again\n")
+-    log.call.undo_error = "CHANGES.md changed since this edit, so undoing it would lose that change."
+     w.add_call(all, move log)
+-    let old = use_edit("src/parser.h", "@@ -3,1 +3,1 @@\n-int parse(const char *);\n+int parse(const char *text);\n")
+-    old.call.detail.can_undo = false
+-    w.add_call(all, move old)
+     let refused = use_command("git push --force origin main", "The user refused this. They said: I'll push it myself.").ending(.Refused)
+     refused.call.detail.output = ""
+     refused.call.detail.reason = "Commands ask in this project"
+     w.add_call(all, move refused)
+-    w.add_call(all, use_command("make -j8 everything", big_output()))
+-    w.add_call(all, use_command("printf 'a<U+202E>b' && tail -f server.log", "\u{1b}[32mready\u{1b}[0m\nhidden \u{202e}gnp.exe characters and a tab\there\n").ending(.Stopped))
+-    w.add_call(all, MemoryUse { tool: "teleport", arguments: "not even JSON", call: MemoryCall { detail: protocol.ToolDetail { question: "" }, output: "There is no tool called teleport. The tools are: read, list, search, edit, write, run.", outcome: .Failed } })
+     w.add_part(all, .Text { text: "The parser reads the sign now. The change log is up to date, and nothing was pushed." })
+     let last = w.threads[all].messages.len() - 1
+     w.threads[all].messages[last].status = .Complete
+-    w.threads[all].messages[last].finish = .Some(.StepLimit)
++    
+     w.threads[all].messages[last].stats = .Some(protocol.Stats { first_ms: .Some(2100), total_ms: 96400, thinking_ms: 12300, waiting_ms: 41000, tools_ms: 9200, steps: 12, usage: .Some(protocol.Usage { input_tokens: 84210, output_tokens: 3120, cached_tokens: 61000, reasoning_tokens: 900 }), cost: .Some(0.0874), context_tokens: .Some(26900) })
+     let waits = w.tool_thread("Clean up the build folder", "Please clean up the build folder")
+     w.add_part(waits, .Text { text: "These files look unused, so I'd like to remove them:" })
+     let thread_id = w.threads[waits].id.clone()
+-    let u = use_command("rm -rf build/cache build/<U+202E>gpj.stluser", "").asking("Commands ask in this project")
++    let u = use_command("rm -rf build/cache build/old-results", "").asking("Commands ask in this project")
+     w.active.push(MemoryReply { thread_id, pieces: [], steps: .Some(say("Done. The folder is clean.")) })
+     w.begin_calls(waits, [move u])
+     w
+@@ -184,7 +177,7 @@ fn MemoryWorld.add_mcp_question(mut w: MemoryWorld, about: str = "Creates an iss
+ }
+ 
+ /// A thread with a question and the start of a reply.
+-priv fn MemoryWorld.tool_thread(mut w: MemoryWorld, title: str, question: str) -> u64 {
++fn MemoryWorld.tool_thread(mut w: MemoryWorld, title: str, question: str) -> u64 {
+     let id = w.new_id("thread")
+     w.now += 60000
+     w.threads.push(protocol.Thread {
+diff --git a/packages/app/stage.blood b/packages/app/stage.blood
+new file mode 100644
+index 00000000..3544940a
+--- /dev/null
++++ b/packages/app/stage.blood
+@@ -0,0 +1,90 @@
++/// The demo world, dressed for pictures.
++namespace app
++
++priv const SOCKETS: str = "A **Unix socket** lets two programs on the same machine talk, without the network. It looks like a file, so the usual file permissions say who may connect.\n\n| | Unix socket | TCP on localhost |\n|---|---|---|\n| Address | A path | A port |\n| Who can connect | File permissions | Anyone on the machine |\n| Other machines | No | Yes, if you let it |\n\nA small server in C begins like this:\n\n```c\nint s = socket(AF_UNIX, SOCK_STREAM, 0);\nstruct sockaddr_un at = { .sun_family = AF_UNIX };\nstrcpy(at.sun_path, \"/tmp/hello.sock\");\nbind(s, (struct sockaddr *)&at, sizeof at);\nlisten(s, 8);\n```\n\nUse one when both ends are on the same machine, and TCP when they may not be."
++priv const HOUSES: str = "All three are in the old town of Patan, a short walk from Durbar Square.\n\n| | Quiet | Breakfast | Garden |\n|---|---|---|---|\n| **Courtyard house** | Yes | Included | Yes |\n| **Rooftop rooms** | Mostly | Extra | No |\n| **Family home** | Yes | Included | Small |\n\nFor two nights I'd take the first one, for its courtyard, and"
++
++priv fn MemoryWorld.reword(mut w: MemoryWorld, title: str, question: str, answer: str) {
++    for t in mut w.threads { if t.title == title {
++        t.messages[0].parts = [protocol.text_part(question)]
++        t.messages[1].parts = [protocol.text_part(answer)]
++    } }
++}
++
++pub fn MemoryWorld.dressed(move w: MemoryWorld) -> MemoryWorld {
++    let models = protocol.ModelList { models: [
++        protocol.ModelInfo { id: "slow", name: "Claude Opus 5.6", thinks: .Some(true), efforts: ["low", "medium", "high"], price: w.accounts[0].models.models[1].price.clone() }
++        protocol.ModelInfo { id: "handy", name: "Claude Sonnet 5.6", thinks: .Some(true), efforts: ["low", "medium", "high"] }
++        protocol.ModelInfo { id: "quick", name: "Claude Haiku 5.5", price: w.accounts[0].models.models[0].price.clone() }
++    ], synced_at: .Some(1766600000000) }
++    w.accounts = [
++        protocol.AccountView { account: protocol.Account { id: "acc-1", label: "Anthropic", api: .Anthropic }, has_key: true, models }
++        protocol.AccountView { account: protocol.Account { id: "acc-2", label: "OpenAI work", api: .OpenAI, custom_models: ["our-deployment"] }, has_key: true }
++        protocol.AccountView { account: protocol.Account { id: "acc-3", label: "Ollama on this Mac", api: .Ollama, custom_models: ["qwen-coder", "llama"] }, has_key: true }
++    ]
++    w.problems = []
++    w.reword("Explain Unix sockets", "What is a Unix socket, and when would I use one instead of TCP?", SOCKETS)
++    for t in mut w.threads {
++        if t.title == "Rename my variables" { t.title = "Name things in Nepali"; t.model = "quick" }
++        if t.title == "Compare three guest houses" {
++            t.messages[1].parts = [protocol.text_part(HOUSES)]
++            let few: Vec<protocol.Queued> = []
++            for (n, text) in [(1u64, "Add a column with the price"), (2, "Which one is best with children?"), (3, "Translate the answer into Nepali")] { few.push(protocol.Queued { id: "queued-x$n", text: text.clone() }) }
++            t.queue = protocol.Queue { messages: move few, paused: true }
++        }
++    }
++    let good = w.harnesses
++    if !good.is_empty() {
++        let about = good[0].about.clone()
++        let models = protocol.ModelList { models: [protocol.ModelInfo { id: "pretend/deep", name: "Opus", efforts: ["low", "high"] }, protocol.ModelInfo { id: "pretend/fast", name: "Sonnet" }], synced_at: .Some(1766600000000) }
++        w.harnesses = [
++            protocol.HarnessView { harness: protocol.HarnessEntry { id: "harness-2", name: "Claude Code", kind: .ClaudeCode, program: "claude" }, models, about: protocol.HarnessAbout { name: "Claude Code", program_version: "2.1.358", ..about.clone() } }
++            protocol.HarnessView { harness: protocol.HarnessEntry { id: "harness-3", name: "Codex", kind: .Codex, program: "codex" }, models: protocol.ModelList { models: [protocol.ModelInfo { id: "pretend/deep", name: "Codex" }], synced_at: .Some(1766600000000) }, about: protocol.HarnessAbout { name: "Codex", program_version: "0.180.0", ..about.clone() } }
++            protocol.HarnessView { harness: protocol.HarnessEntry { id: "harness-1", name: "OpenCode", kind: .OpenCode, program: "opencode" }, models: good[0].models.clone(), about: about.clone() }
++        ]
++        w.updates = [
++            protocol.HarnessUpdate { id: "/Users/me/.local/bin/claude", names: ["Claude Code"], harness_ids: ["harness-2"], known: "claude-code", version: "2.1.358", command: "/Users/me/.local/bin/claude update" }
++            protocol.HarnessUpdate { id: "/opt/homebrew/bin/codex", names: ["Codex"], harness_ids: ["harness-3"], known: "codex", version: "0.179.0", command: "/opt/homebrew/bin/brew upgrade --cask codex", came_with: "Homebrew" }
++            protocol.HarnessUpdate { id: "/Users/me/.opencode/bin/opencode", names: ["OpenCode"], harness_ids: ["harness-1"], known: "opencode", version: "2.6.3", command: "/Users/me/.opencode/bin/opencode upgrade" }
++        ]
++        w.newest = protocol.NewestVersions { versions: [protocol.NewestVersion { known: "opencode", version: "2.6.7" }, protocol.NewestVersion { known: "codex", version: "0.180.0" }, protocol.NewestVersion { known: "claude-code", version: "2.1.358" }] }
++        let i = w.tool_thread("Read signed numbers", "The parser drops the minus sign. Please fix it and add a test.")
++        let last = w.threads[i].messages.pop() ?? protocol.Message { id: "none", role: .Assistant }
++        let _ = last
++        w.threads[i].account_id = "harness-2"
++        w.threads[i].model = "pretend/deep"
++        w.threads[i].harness = .Some(protocol.ThreadHarness { can: about.can, modes: about.modes.clone() })
++        let _ = try w.start_harness_reply(i, .None)
++        for h in mut w.records { if h.account_id == "harness-1" { h.account_id = "harness-2"; h.account_label = "Claude Code"; h.model = "Opus" } }
++    }
++    w
++}
++
++pub fn MemoryWorld.with_terminal(move w: MemoryWorld) -> MemoryWorld {
++    let p = "\x1b[32m~/parser\x1b[0m \x1b[1;34m❯\x1b[0m "
++    let log = "${p}git status --short\r\n \x1b[31mM\x1b[0m CHANGES.md\r\n\x1b[32mM\x1b[0m  src/parser.c\r\n\x1b[31m??\x1b[0m test/parser_test.c\r\n${p}make test\r\ncc -Wall -o build/test src/parser.c test/parser_test.c\r\n./build/test\r\ntest_number ... \x1b[32mok\x1b[0m\r\ntest_negative_number ... \x1b[32mok\x1b[0m\r\n\x1b[1;32m2 passed\x1b[0m\r\n$p"
++    w.terminals = [MemoryTerminal { info: protocol.TerminalInfo { id: "term-1", project_id: "project-1", number: 1, title: "make test" }, log }]
++    w
++}
++
++pub fn MemoryWorld.with_good_mcp(move w: MemoryWorld) -> MemoryWorld {
++    let all = w.with_mcp()
++    all.mcp[0].server.name = "Issues"
++    all.mcp[0].about.tools = [t.clone() for t in all.mcp[0].about.tools if t.problem.is_empty()]
++    all.mcp[0].errors = ""
++    all.mcp[0].about.other_lines = 0
++    let tools = [t.clone() for t in all.mcp[0].about.tools if t.only_reads]
++    all.mcp[1].about = protocol.McpAbout { title: "Docs", release: "1.4.0", speaks: "2025-11-25", tools, looked_at: .Some(all.now) }
++    all.mcp[1].state = .Works
++    all
++}
++
++/// The same on another machine, with other work.
++pub fn MemoryWorld.elsewhere(move w: MemoryWorld) -> MemoryWorld {
++    w.threads.retain({ t => t.title != "Read signed numbers" })
++    w.active = []
++    for t in mut w.threads {
++        t.title = match t.title { "Plan a weekend in Kathmandu" => "Tidy the log folder", "Explain Unix sockets" => "Why is the disk full?", "Name things in Nepali" => "Speed up the nightly build", _ => t.title.clone() }
++    }
++    w
++}
+diff --git a/packages/desktop/desktop.blood b/packages/desktop/desktop.blood
+index c3dcf4c8..b2f90a0a 100644
+--- a/packages/desktop/desktop.blood
++++ b/packages/desktop/desktop.blood
+@@ -322,23 +322,128 @@ fn run_connected(quit_after: Option<std.time.Duration>) -> bool needs { ui.Windo
+     }
+ }
+ 
+-pub fn main() -> u8 {
+-    // Started by the app itself to draw a page of a PDF. It locks itself in, so nothing else may come first.
+-    if (provide { system.Pdf, std.sys.Host } { system.pdf_helper(std.os.args()) }) is .Some(status) { return status }
+-    let (demo, closes) = match start_for(provide { std.sys.Host } { std.os.args() }) {
+-        .Window { demo, closes } => (demo, closes)
+-        .Tell { text } => return provide { std.sys.Host } { if (try std.sys.Stdio.write_out(std.bytes.of_str("$text\n"))).is_ok() { 0 } else { 1 } }
+-        .Refuse { text } => { provide { std.sys.Host } { std.sys.Stdio.eprintln("bloodyharness: $text") }; return 2 }
++
++fn change(text: str) -> ui.FieldChange { ui.FieldChange { operation: .Paste, selection: ui.FieldSelection {}, text: text.clone() } }
++fn set(move what: app.settings.Msg) -> app.Msg { .Settings { msg: what } }
++
++fn id_of(d: app.servers.State, title: str) -> str { for t in d.rooms[0].app.threads { if t.title == title { return t.id.clone() } }; "" }
++
++/// The calls of the open thread whose tool is `tool`.
++fn calls_of(d: app.servers.State, tool: str) -> Vec<str> {
++    let out: Vec<str> = []
++    if d.rooms[0].app.thread is .Some(t) { for m in t.messages { for p in m.parts { if p.body is .ToolCall { id, tool: x, .. } && x == tool { out.push(id.clone()) } } } }
++    out
++}
++
++fn steps(d: app.servers.State, name: str, at: u64) -> Vec<app.Msg> {
++    let fix = id_of(d, "Fix the negative number test")
++    let small = [app.Msg.ToggleSidebar]
++    match (name, at) {
++        ("thread", 0) => [.Open { thread_id: fix }]
++        ("thread", 1) => { let all = calls_of(d, "edit"); if all.is_empty() { [] } else { [.OpenCards { ids: [all[0].clone()], to: .Follow }] } }
++        ("chat", 0) => [.ToggleSidebar, .Open { thread_id: id_of(d, "Explain Unix sockets") }]
++        ("queue", 0) => [.ToggleSidebar, .Open { thread_id: id_of(d, "Compare three guest houses") }]
++        ("models", 0) => [.ToggleSidebar, .Open { thread_id: id_of(d, "Explain Unix sockets") }]
++        ("models", 1) => [.ShowModels]
++        ("palette", 0) => [.ToggleSidebar, .Open { thread_id: fix }]
++        ("palette", 1) => [.Palette { msg: .Open { window: 600.0 } }]
++        ("palette", 2) => [.Palette { msg: .Type { change: change("number") } }]
++        ("question", 0) => [.ToggleSidebar, .Open { thread_id: id_of(d, "Clean up the build folder") }]
++        ("changes", 0) => [.Open { thread_id: fix }]
++        ("changes", 1) => [.Files { msg: .ToggleChanges }]
++        ("changes", 2) => [.Files { msg: .OpenChange { path: "src/parser.c" } }]
++        ("files", 0) => [.Open { thread_id: fix }]
++        ("files", 1) => [.Files { msg: .Open { path: "test/parser_test.c", line: .None } }, .Panel { msg: .Show { panel: .Terminals, on: true } }]
++        ("agent", 0) => [.Open { thread_id: id_of(d, "Read signed numbers") }]
++        ("machines", 0) => [.Open { thread_id: fix }, .Servers { msg: .ShowMachines }]
++        ("containers", 0) => [.ToggleSidebar, .Servers { msg: .AddProject }]
++        ("containers", 1) => [.Servers { msg: .AddContainer }]
++        ("machine", 0) => [.ToggleSidebar, .Servers { msg: .ShowMachines }]
++        ("machine", 1) => [.Servers { msg: .Add }]
++        ("reports", 0) => [.OpenReports]
++        ("rules", 0) => [.ToggleSidebar, .OpenSettings]
++        ("rules", 1) => [set(.Go { to: .Rules { owner: .Everything } })]
++        ("harnesses", 0) => [.ToggleSidebar, .OpenHarnesses]
++        ("kinds", 0) => [.ToggleSidebar, .OpenHarnesses]
++        ("kinds", 1) => [set(.Go { to: .HarnessKinds })]
++        ("updates", 0) => [.ToggleSidebar, .OpenSettings]
++        ("updates", 1) => [set(.Go { to: .Updates })]
++        ("updates", 2) => [set(.Updates { msg: .Check })]
++        ("mcp", 0) => [.ToggleSidebar, .OpenSettings]
++        ("mcp", 1) => [set(.Go { to: .Mcp })]
++        ("tools", 0) => [.ToggleSidebar, .OpenSettings]
++        ("tools", 1) => [set(.Go { to: .Mcp })]
++        ("tools", 2) => [set(.Go { to: .McpTools { id: "mcp-1" } })]
++        ("accounts", 0) => [.ToggleSidebar, .OpenSettings]
++        ("accounts", 1) => [set(.Go { to: .Accounts })]
++        ("providers", 0) => [.ToggleSidebar, .OpenSettings]
++        ("providers", 1) => [set(.Go { to: .PickType })]
++        ("prompts", 0) => [.ToggleSidebar, .Open { thread_id: id_of(d, "Explain Unix sockets") }]
++        ("prompts", 1) => [.Compose { what: .Insert { text: "/" }, rect: ui.Rect.zero(), top: 0 }]
++        ("appearance", 0) => [.ToggleSidebar, .OpenSettings]
++        ("appearance", 1) => [set(.Go { to: .Appearance })]
++        ("shortcuts", 0) => [.ToggleSidebar, .Open { thread_id: fix }]
++        ("shortcuts", 1) => [.ShowShortcuts]
++        ("named", 0) => [.ToggleSidebar, .Open { thread_id: fix }]
++        ("named", 1) => [.Compose { what: .Insert { text: "Compare @pars" }, rect: ui.Rect.zero(), top: 0 }]
++        _ => []
+     }
+-    provide { ui.WindowHost, ui.desktop.Host.Live, system.Desktop, system.Pdf, system.Keys, ThisKeychain, tools.SystemCalls, std.sys.Host, std.tasks.PoolTasks } {
+-        let quit_after: Option<std.time.Duration> = if closes { .Some(std.time.seconds(3)) } else { .None }
+-        let opened = try {
+-            if demo { provide { app.servers.PretendServers(app.servers.MemoryServers.showcase()) } { run(quit_after, .None) } } else { run_connected(quit_after)? }
+-        } catch {
+-            protocol.Error { message, .. } => { std.sys.Stdio.eprintln("bloodyharness: $message"); return 1 }
++}
++
++fn shoot(name: str, dark: bool, w: i64, h: i64) needs { ui.WindowHost, ui.desktop.Host, system.Desktop, protocol.Servers, std.sys.Clock, std.sys.Env } {
++    let s = app.State.new(if dark { .Dark } else { .Light })
++    s.settings.computer.dark = .Some(dark)
++    s.is_mac = true
++    s.opens_links = true
++    s.chooses_files = true
++    let d = app.servers.State.new(move s)
++    d.begin()
++    let r = ui.app.Runner.open_headless<Win, app.Msg>()
++    let cache = app.Cache.new()
++    let at = app.settings.WindowPlace { w, h }
++    let turns = 0u64
++    let loaded = false
++    while r.next(
++        mut d
++        { d, mut sh => declare(d, at, mut sh) }
++        { _id, d, mut v => app.servers.draw(d, mut cache, mut v) }
++        { mut d, move m, mut cmds => app.servers.update(mut d, move m, mut cmds) }
++    ) {
++        turns += 1
++        std.sys.Clock.sleep(std.time.millis(5))
++        let wall = std.sys.Clock.wall().ns / 1000000
++        for i in 0..d.rooms.len() {
++            d.rooms[i].app.now_ms = (std.sys.Clock.now() / 1000000).to_i64()
++            let clock = app.Clock { unix_ms: wall, minutes_east: system.offset_minutes(wall) }
++            d.rooms[i].app.clock = clock
++            d.rooms[i].app.settings.clock = clock
++        }
++        if !loaded { load_fonts(mut d, mut r, Fonts { font: "", code_font: "" }); cache = app.Cache.new(); loaded = true }
++        for follows in move cache.take_msgs() { let _ = r.send(mut d, .Main, move follows, { mut d, move m, mut cmds => app.servers.update(mut d, move m, mut cmds) }) }
++        if turns >= 60 && turns <= 180 && turns % 60 == 0 {
++            for m in steps(d, name, turns / 60 - 1) { let _ = r.send(mut d, .Main, m.clone(), { mut d, move m, mut cmds => app.servers.update(mut d, move m, mut cmds) }) }
++        }
++        if turns == (if name == "agent" { 420 } else { 230 }) {
++            let _ = r.with_window(.Main, |mut sh| { let _ = sh.screenshot("/tmp/bhshots/out/$name${if dark { "" } else { "-light" }}.png") })
++            r.request_quit()
+         }
+-        if opened { return 0 }
+-        std.sys.Stdio.eprintln("bloodyharness: could not open a window")
+-        1
++        if turns > 600 { break }
++    }
++    r.close()
++}
++
++pub fn main() -> u8 {
++    provide { ui.WindowHost, ui.desktop.Host.Live, system.Desktop, std.sys.Host } {
++        let args = std.os.args()
++        let w = app.servers.MemoryServers.of(app.MemoryWorld.showcase_with_projects().with_harnesses().with_prompts().dressed().with_terminal().with_good_mcp())
++        w.add("build-box", app.MemoryWorld.demo_with_projects().with_harnesses().dressed().elsewhere())
++        w.add("gpu-node", app.MemoryWorld {})
++        w.containers = [
++            protocol.FoundContainer { engine: "docker", id: "a1a1", name: "shop-api-1", image: "node:22", state: .Running, which: .Service { project: "shop", service: "api" } }
++            protocol.FoundContainer { engine: "docker", id: "b2b2", name: "website", image: "debian", state: .Running, which: .DevFolder { folder: "/Users/me/projects/website" } }
++            protocol.FoundContainer { engine: "docker", id: "c3c3", name: "postgres", image: "postgres:18", state: .Running, which: .Name { name: "postgres" } }
++        ]
++        provide { app.servers.PretendServers(w) } { shoot(args[0], args[1] == "dark", std.num.parse_i64(args[2]) ?? 1280, std.num.parse_i64(args[3]) ?? 800) }
+     }
++    0
+ }

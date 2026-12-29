@@ -1,0 +1,385 @@
+{
+  "shots": {
+    "thread": {
+      "src": "/screens/thread.avif",
+      "title": "A thread at work",
+      "note": "Every read, edit and command is a card you can open. This edit can be undone from its card.",
+      "alt": "A thread in which a model reads a parser, runs a failing test, edits two files and is refused a forced push. The list of threads stands beside it.",
+      "wide": true
+    },
+    "chat": {
+      "src": "/screens/chat.avif",
+      "title": "Chat",
+      "note": "Tables, code and long answers, in a window that stays out of the way.",
+      "alt": "A chat that explains Unix sockets with a table and a C example.",
+      "wide": false
+    },
+    "providers": {
+      "src": "/screens/providers.avif",
+      "title": "Any provider",
+      "note": "OpenAI, Anthropic, Google, Ollama on your own computer, or any server that works like OpenAI's.",
+      "alt": "The page to add an account, with OpenAI, Anthropic, Google, Ollama and a custom server.",
+      "wide": false
+    },
+    "models": {
+      "src": "/screens/models.avif",
+      "title": "Switch in the middle",
+      "note": "Pick another model for the next message, from any of your accounts.",
+      "alt": "The model menu, with models of Anthropic, an OpenAI account and Ollama.",
+      "wide": false
+    },
+    "queue": {
+      "src": "/screens/queue.avif",
+      "title": "Queue what comes next",
+      "note": "Write ahead while a reply is running. Reorder, edit or send at once.",
+      "alt": "Three messages wait in a queue under a stopped reply.",
+      "wide": false
+    },
+    "changes": {
+      "src": "/screens/changes.avif",
+      "title": "What changed",
+      "note": "The project's changes since the last commit, beside the conversation that made them.",
+      "alt": "A conversation beside a panel with the changes in parser.c.",
+      "wide": true
+    },
+    "files": {
+      "src": "/screens/files.avif",
+      "title": "Files and terminals",
+      "note": "Open and edit files, and run your own commands in real terminals below.",
+      "alt": "A thread, an open source file and a terminal in which two tests pass.",
+      "wide": true
+    },
+    "question": {
+      "src": "/screens/question.avif",
+      "title": "It asks first",
+      "note": "Allow a command once, for the thread or for the project. Or refuse, and say why.",
+      "alt": "A card asks whether the model may run an rm command.",
+      "wide": false
+    },
+    "rules": {
+      "src": "/screens/rules.avif",
+      "title": "You set the rules",
+      "note": "Ask, allow edits, never ask, or your own choice for each kind of action.",
+      "alt": "The permissions page with Ask, Allow edits, Never ask and Custom.",
+      "wide": false
+    },
+    "agent": {
+      "src": "/screens/agent.avif",
+      "title": "Claude Code, in this window",
+      "note": "Its plan, its edits and its questions show up live, like any other thread.",
+      "alt": "A Claude Code thread asks whether it may edit parser.c, with its plan of three steps below.",
+      "wide": true
+    },
+    "harnesses": {
+      "src": "/screens/harnesses.avif",
+      "title": "Side by side",
+      "note": "Claude Code, Codex and OpenCode, each on the login it already has.",
+      "alt": "The harnesses page with Claude Code, Codex and OpenCode.",
+      "wide": false
+    },
+    "kinds": {
+      "src": "/screens/kinds.avif",
+      "title": "It finds what you have",
+      "note": "Installed agents are found for you. Anything that speaks ACP can be added.",
+      "alt": "The page to add a harness, sorted by what is installed.",
+      "wide": false
+    },
+    "updates": {
+      "src": "/screens/updates.avif",
+      "title": "Kept up to date",
+      "note": "See what is old on every machine, and update it from one page.",
+      "alt": "The updates page, with versions of the agents on two machines.",
+      "wide": false
+    },
+    "machines": {
+      "src": "/screens/machines.avif",
+      "title": "All machines, one app",
+      "note": "Each has its own projects, threads, accounts and settings.",
+      "alt": "The list of machines: this computer, build-box and gpu-node, all connected.",
+      "wide": true
+    },
+    "machine": {
+      "src": "/screens/machine.avif",
+      "title": "Add a server",
+      "note": "Type what you would type after ssh. Machines in between work too.",
+      "alt": "The form to add a machine through SSH.",
+      "wide": false
+    },
+    "containers": {
+      "src": "/screens/containers.avif",
+      "title": "Or a container",
+      "note": "Docker and Podman, on this computer or on any of your servers.",
+      "alt": "A list of three running containers.",
+      "wide": false
+    },
+    "mcp": {
+      "src": "/screens/mcp.avif",
+      "title": "MCP servers",
+      "note": "Give your models an issue tracker, your docs or a database.",
+      "alt": "The page of MCP servers, with one for issues and one for docs.",
+      "wide": false
+    },
+    "palette": {
+      "src": "/screens/palette.avif",
+      "title": "Search everything",
+      "note": "Threads, messages and commands, from one key.",
+      "alt": "The search box has found two threads and a message.",
+      "wide": false
+    },
+    "prompts": {
+      "src": "/screens/prompts.avif",
+      "title": "Saved prompts",
+      "note": "Type / to use one. They can have blanks to fill in.",
+      "alt": "A menu with two saved prompts above the message box.",
+      "wide": false
+    },
+    "shortcuts": {
+      "src": "/screens/shortcuts.avif",
+      "title": "Hands on the keyboard",
+      "note": "New thread, files, changes, terminals: there is a key for it.",
+      "alt": "The list of keyboard shortcuts.",
+      "wide": false
+    },
+    "chat-light": {
+      "src": "/screens/chat-light.avif",
+      "title": "Light, too",
+      "note": "Follows your system, or stays the way you set it.",
+      "alt": "The chat about Unix sockets in the light theme.",
+      "wide": false
+    },
+    "appearance-light": {
+      "src": "/screens/appearance-light.avif",
+      "title": "Your fonts, your sizes",
+      "note": "For your messages, replies, headings and code.",
+      "alt": "The appearance page with theme, fonts and text sizes.",
+      "wide": false
+    },
+    "reports": {
+      "src": "/screens/reports.avif",
+      "title": "Reports",
+      "note": "Cost, tokens and speed by machine, account, model and project. If a price is unknown, it says so.",
+      "alt": "The reports page with cost, requests, speed, tokens and a chart of cost by day.",
+      "wide": true
+    }
+  },
+  "numbers": [
+    {
+      "value": "0.26 s",
+      "label": "from start to an open window with 1,000 threads in its list, server included"
+    },
+    {
+      "value": "11 ms",
+      "label": "for the server to start and answer, with 1,000 threads saved"
+    },
+    {
+      "value": "17.4 MB",
+      "label": "for the whole Mac app, its server included"
+    },
+    {
+      "value": "4 MB",
+      "label": "of memory for the server at rest, with 1,000 threads"
+    }
+  ],
+  "bundle": [
+    {
+      "name": "The app",
+      "note": "Everything you see.",
+      "tone": "bg-primary",
+      "mb": "10.7 MB",
+      "width": 61.69
+    },
+    {
+      "name": "Its server",
+      "note": "Threads, models, tools and files.",
+      "tone": "bg-primary/60",
+      "mb": "6.5 MB",
+      "width": 37.24
+    },
+    {
+      "name": "Icon, licences and the like",
+      "note": "",
+      "tone": "bg-foreground",
+      "mb": "0.2 MB",
+      "width": 1.07
+    }
+  ],
+  "sizes": [
+    {
+      "group": "This app",
+      "apps": [
+        {
+          "name": "BloodyHarness",
+          "version": "",
+          "built": "app and server",
+          "bytes": 17382708,
+          "mb": "17 MB",
+          "width": 1.06,
+          "ours": true
+        }
+      ]
+    },
+    {
+      "group": "Command line",
+      "apps": [
+        {
+          "name": "OpenCode CLI",
+          "version": "2.6.7",
+          "built": "one program",
+          "bytes": 234697600,
+          "mb": "235 MB",
+          "width": 14.26,
+          "ours": false
+        },
+        {
+          "name": "Claude Code CLI",
+          "version": "2.1.358",
+          "built": "one program",
+          "bytes": 339743889,
+          "mb": "340 MB",
+          "width": 20.64,
+          "ours": false
+        },
+        {
+          "name": "Codex CLI",
+          "version": "0.180.0",
+          "built": "with its helpers",
+          "bytes": 388522030,
+          "mb": "389 MB",
+          "width": 23.6,
+          "ours": false
+        }
+      ]
+    },
+    {
+      "group": "Desktop",
+      "apps": [
+        {
+          "name": "OpenCode desktop",
+          "version": "2.6.7",
+          "built": "native, Rust",
+          "bytes": 354884657,
+          "mb": "355 MB",
+          "width": 21.56,
+          "ours": false
+        },
+        {
+          "name": "T3 Code",
+          "version": "0.1.18",
+          "built": "Electron",
+          "bytes": 616200749,
+          "mb": "616 MB",
+          "width": 37.43,
+          "ours": false
+        },
+        {
+          "name": "Claude desktop",
+          "version": "20.3155.1",
+          "built": "Electron, for Intel and Apple silicon",
+          "bytes": 1140087544,
+          "mb": "1,140 MB",
+          "width": 69.26,
+          "ours": false
+        },
+        {
+          "name": "Codex desktop",
+          "version": "26.1218.51550",
+          "built": "now the ChatGPT app, Chromium-based",
+          "bytes": 1646216546,
+          "mb": "1,646 MB",
+          "width": 100,
+          "ours": false
+        }
+      ]
+    }
+  ],
+  "measured": [
+    {
+      "what": "Open the window when the server is running already",
+      "value": "0.26 s"
+    },
+    {
+      "what": "List 1,000 threads",
+      "value": "5 ms"
+    },
+    {
+      "what": "Search all 48 MB of 1,000 threads again, without an index",
+      "value": "81 ms"
+    },
+    {
+      "what": "What the bridge to another machine adds to a question and its answer, without the network",
+      "value": "0.01 ms"
+    },
+    {
+      "what": "Memory of the server after 100 replies",
+      "value": "7 MB"
+    },
+    {
+      "what": "Memory of the app with its window open",
+      "value": "73 to 87 MB"
+    }
+  ],
+  "savings": [
+    {
+      "what": "No browser inside",
+      "how": "The window is drawn straight on the graphics card. There is no Chromium and no JavaScript runtime to start, to ship or to feed."
+    },
+    {
+      "what": "No garbage collector",
+      "how": "Memory is freed as soon as it's no longer needed, so an idle server has next to nothing to hold and never stops to clean up."
+    },
+    {
+      "what": "Work stays off the window",
+      "how": "Replies, tools and files are the server's job. The window only draws."
+    },
+    {
+      "what": "Every byte looked at",
+      "how": "Code that was there many times over is shared, each program is optimised as a whole, and connections go through your system's curl instead of a copy of our own."
+    }
+  ],
+  "systems": [
+    {
+      "name": "macOS 15 or newer, Apple silicon",
+      "state": "Works"
+    },
+    {
+      "name": "Linux, x86-64",
+      "state": "Works on Arch Linux. Others should too, if they are as new as Ubuntu 24.04. Reports are welcome."
+    },
+    {
+      "name": "Windows",
+      "state": "Not supported."
+    }
+  ],
+  "notes": [
+    {
+      "what": "Your data",
+      "how": "Threads and settings are plain files in ~/.bloodyharness/. Messages go straight to the provider or agent you choose, and nothing goes to us. The server for another machine comes from our releases on GitHub."
+    },
+    {
+      "what": "Your keys and connections",
+      "how": "Keys are in a file only your user can read, or come from environment variables. Connections are encrypted by your system's own curl, so they get its security updates."
+    },
+    {
+      "what": "Your rights",
+      "how": "Commands a model runs have your user's rights. By default the app asks first. Other agents follow their own rules."
+    },
+    {
+      "what": "Only on macOS so far",
+      "how": "Notifications, and the optional sandbox for commands."
+    }
+  ],
+  "app": {
+    "total": "17.4",
+    "download": "9.1",
+    "server": {
+      "from": "6.4",
+      "to": "7.9"
+    },
+    "startMs": 260,
+    "start": "0.26 s",
+    "measured": {
+      "on": "28 December 2026",
+      "mac": "Apple M1"
+    }
+  }
+}

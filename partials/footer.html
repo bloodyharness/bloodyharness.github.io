@@ -1,0 +1,9 @@
+{% set site = json("data/site.json") %}
+{% macro out(href, text) %}<a href="{{ href }}" target="_blank" rel="noopener" class="hover:text-foreground">{{ text }} ↗</a>{% endmacro %}
+<footer class="mx-auto flex max-w-6xl flex-wrap gap-x-7 gap-y-3 px-6 py-12 text-sm text-muted-foreground">
+  <span class="w-full lg:mr-auto lg:w-auto">Copyright © {{ site.year }} {{ site.name }}</span>
+  {{ out(site.creator.url, "Made by " + site.creator.name) }}
+  {{ out("https://blood-lang.org", "Written in Blood") }}
+  {{ out("https://susonwaiba.github.io/htmx-ui/", "Site built with htmx-ui") }}
+  {{ out(site.github, "GitHub") }}
+</footer>

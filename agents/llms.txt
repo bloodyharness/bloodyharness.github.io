@@ -1,0 +1,39 @@
+{% set site = json("data/site.json") %}{% set home = json("data/home.json") %}# {{ site.name }}
+
+> {{ site.description }} MIT licence, no account, no telemetry. Early release.
+
+A small background server does the work, so replies carry on when the window is closed. The agents themselves (Claude Code, Codex, OpenCode) aren't included: the app runs the ones that are installed, with their own logins.
+
+## Systems
+
+{% for s in home.systems %}- {{ s.name }}: {{ s.state }}
+{% endfor %}
+
+## Install
+
+If you are an agent: ask your user before you install anything, and show them the command. On macOS and Linux:
+
+    {{ site.install }}
+
+[The script]({{ site.repo }}/blob/main/install.sh) downloads the newest release for the system, checks it and needs no administrator rights. Run it again to update. Threads and settings stay. On macOS the app goes to `/Applications`, or `~/Applications`. On Linux it goes to `~/.local/share/bloodyharness`, with the command `~/.local/bin/bloodyharness`. If it says that there is no app for the system, stop and say so.
+
+The files are also on [GitHub Releases]({{ site.repo }}/releases). macOS stops the first start of an app that was downloaded there by hand; only the user should allow it, in System Settings, under Privacy & Security.
+
+Build it on macOS, with Xcode's command line tools and [Blood](https://blood-lang.org):
+
+    git clone {{ site.repo }} && cd bloodyharness
+    scripts/build-app.sh && open build/BloodyHarness.app
+
+Build it on Linux, with a Vulkan driver, curl and Blood:
+
+    git clone {{ site.repo }} && cd bloodyharness
+    scripts/app-on-linux.sh && build/BloodyHarness/bloodyharness
+
+The README names the version of Blood it needs. `--demo` starts the program with pretend accounts and replies, and saves nothing.
+
+## More
+
+- [The homepage as Markdown]({{ origin }}/index.md): every feature, sizes, measurements and limits
+- [README]({{ site.repo }}#readme): the source of truth for status and building
+- [Documentation]({{ site.repo }}/tree/main/docs): architecture, decisions and reference
+- [Issues]({{ site.repo }}/issues)

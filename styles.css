@@ -1,0 +1,27 @@
+@import "tailwindcss";
+@import "htmx-ui/styles.css";
+
+/* Scan this project's templates and scripts for class names */
+@source "./";
+
+@theme {
+  --font-sans: "JetBrains Mono Variable", ui-monospace, monospace;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+  --font-display: "Anton", Impact, sans-serif;
+}
+
+/* The site is dark only, like the other Blood sites: <html class="dark"> is fixed in layouts/base.html. */
+.dark {
+  --radius: 0rem;
+  --background: #0b0a0c;
+  --foreground: #f1e9dd;
+  --surface: #131115;
+  --muted: #1b181d;
+  --muted-foreground: #9d949a;
+  --accent: #1b181d;
+  --accent-foreground: #f1e9dd;
+  --border: #2c272e;
+  --ring: #ef2b4b;
+  --primary: #ef2b4b;
+  --primary-foreground: #0b0a0c;
+}

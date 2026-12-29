@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="100 100 824 824">
+  <!-- A drop held by a harness: four straps that meet in a ring. -->
+  <defs><clipPath id="drop"><path d="M512 176 C512 176 262 452 262 634 A250 250 0 0 0 762 634 C762 452 512 176 512 176 Z"/></clipPath></defs>
+  <rect x="100" y="100" width="824" height="824" rx="186" fill="#0d0c0e"/>
+  <path d="M512 176 C512 176 262 452 262 634 A250 250 0 0 0 762 634 C762 452 512 176 512 176 Z" fill="#ef2b4b"/>
+  <g clip-path="url(#drop)" fill="none" stroke="#0d0c0e" stroke-width="58"><path d="M250 470 Q420 560 512 630 Q604 560 774 470"/><path d="M250 830 Q420 720 512 630 Q604 720 774 830"/></g>
+  <circle cx="512" cy="630" r="84" fill="#0d0c0e"/>
+  <circle cx="512" cy="630" r="62" fill="#ef2b4b" stroke="#f1e9dd" stroke-width="36"/>
+</svg>

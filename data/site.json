@@ -1,0 +1,44 @@
+{
+  "name": "BloodyHarness",
+  "title": "BloodyHarness: a fast, native app for AI coding agents",
+  "description": "Run Claude Code, Codex, OpenCode and any AI model in one fast, native app: on your computer, over SSH or in containers. Free and open source, for macOS and Linux.",
+  "github": "https://github.com/bloodyharness",
+  "repo": "https://github.com/bloodyharness/bloodyharness",
+  "install": "curl -fsSL https://github.com/bloodyharness/bloodyharness/releases/latest/download/install.sh | sh",
+  "creator": {
+    "name": "Suson Waiba",
+    "url": "https://susonwaiba.github.io/"
+  },
+  "year": 2026,
+  "features": [
+    "Claude Code, Codex, OpenCode and agents that speak the Agent Client Protocol, side by side",
+    "Chat with OpenAI, Anthropic, Google, Ollama and compatible servers, with your own keys",
+    "Files, changes and terminals beside the conversation",
+    "Permissions for edits and commands",
+    "Work on servers over SSH and in Docker or Podman containers",
+    "MCP servers",
+    "Reports of cost, tokens and speed"
+  ],
+  "nav": [
+    {
+      "title": "Features",
+      "href": "/#models"
+    },
+    {
+      "title": "Agents",
+      "href": "/#agents"
+    },
+    {
+      "title": "Machines",
+      "href": "/#machines"
+    },
+    {
+      "title": "Speed",
+      "href": "/#speed"
+    },
+    {
+      "title": "Install",
+      "href": "/#install"
+    }
+  ]
+}

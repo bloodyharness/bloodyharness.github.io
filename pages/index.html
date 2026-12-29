@@ -1,0 +1,297 @@
+{% extends "layouts/base.html" %}
+{% from "components/clipboard/clipboard.html" import clipboard %}
+{% from "components/icon/icon.html" import icon %}
+
+{% macro mark(text) %}<mark class="whitespace-nowrap bg-primary px-1.5 py-0.5 font-bold text-primary-foreground">{{ text }}</mark>{% endmacro %}
+
+{% macro out(href, text) %}<a href="{{ href }}" target="_blank" rel="noopener" class="text-primary underline-offset-4 hover:underline">{{ text }}</a>{% endmacro %}
+
+{# A narrow column that says it, and a wide one that shows it. #}
+{% macro intro(title, scene="") %}
+{# The outer box is as high as its row, so what sticks in it never slides over the pictures below. #}
+<div>
+<div{% if scene %} class="lg:sticky lg:top-8"{% endif %}>
+  <h2 class="font-display text-3xl leading-tight text-balance uppercase">{{ title }}</h2>
+  <div class="mt-4 space-y-4 text-sm/6 text-muted-foreground">{{ caller() }}</div>
+  {% if scene %}<canvas data-scene="{{ scene }}" width="112" height="84" aria-hidden="true" class="mt-8 block aspect-[112/84] w-full max-w-68 [image-rendering:pixelated]"></canvas>{% endif %}
+</div>
+</div>
+{% endmacro %}
+
+{% macro command(text) %}
+<div class="flex items-center gap-4 bg-surface py-3 pr-3 pl-5">
+  <pre class="min-w-0 flex-1 text-sm/6 wrap-anywhere whitespace-pre-wrap"><code>{{ text }}</code></pre>
+  {{ clipboard(text=text, variant="ghost", size="sm", icon=false, copied_icon=false) }}
+</div>
+{% endmacro %}
+
+{# A picture from data/home.json that opens in the lightbox. The dots are the window's own buttons, which macOS draws over the app. #}
+{% macro shot(id, eager=false) %}
+{% set s = json("data/home.json").shots[id] %}
+<figure data-rise>
+  <button type="button" data-shot data-title="{{ s.title }}" data-note="{{ s.note }}" commandfor="lightbox" command="show-modal" aria-label="Enlarge: {{ s.title }}"
+    class="relative block w-full cursor-zoom-in overflow-hidden rounded-lg border border-border transition duration-300 outline-none hover:-translate-y-1 hover:border-primary hover:shadow-[0_18px_60px_-20px] hover:shadow-primary/50 motion-reduce:hover:translate-y-0 focus-visible:ring-2 focus-visible:ring-ring">
+    <img src="{{ s.src }}" alt="{{ s.alt }}" width="{{ 2560 if s.wide else 1600 }}" height="{{ 1600 if s.wide else 1280 }}"{% if eager %} fetchpriority="high"{% else %} loading="lazy"{% endif %} decoding="async" class="block h-auto w-full" />
+    <span class="absolute flex justify-between {{ 'top-[1.35%] left-[1.1%] w-[4%]' if s.wide else 'top-[1.6%] left-[1.8%] w-[6.4%]' }}" aria-hidden="true">{% for i in range(3) %}<span class="aspect-square w-[24%] rounded-full bg-muted-foreground/50"></span>{% endfor %}</span>
+  </button>
+  <figcaption class="mt-3 text-xs/5 text-muted-foreground"><span class="font-medium text-foreground">{{ s.title }}.</span> {{ s.note }}</figcaption>
+</figure>
+{% endmacro %}
+
+{# For search engines. Only what the page itself says. #}
+{% block data %}
+{% set site = json("data/site.json") %}
+{% set home = json("data/home.json") %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": {{ site.name | dump | safe }},
+  "description": {{ site.description | dump | safe }},
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "macOS 15 or newer on Apple silicon, Linux on x86-64",
+  {% if origin %}"url": "{{ origin }}/", "image": "{{ origin }}/card.png", "screenshot": "{{ origin }}{{ home.shots.thread.src }}",{% endif %}
+  "downloadUrl": "{{ site.repo }}/releases",
+  "sameAs": ["{{ site.github }}", "{{ site.repo }}"],
+  "author": { "@type": "Person", "name": {{ site.creator.name | dump | safe }}, "url": "{{ site.creator.url }}" },
+  "license": "https://opensource.org/license/mit",
+  "isAccessibleForFree": true,
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+  "featureList": {{ site.features | dump | safe }}
+}
+</script>
+{% endblock %}
+
+{% block main %}
+{% set home = json("data/home.json") %}
+{% set site = json("data/site.json") %}
+{% set row = "mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] scroll-mt-8 gap-x-16 gap-y-10 px-6 py-16 lg:grid-cols-[17rem_minmax(0,1fr)] lg:py-20" %}
+<main>
+  <section class="relative mx-auto max-w-6xl px-6 pt-10 pb-16 lg:pt-16 lg:pb-24">
+    <canvas data-drop aria-hidden="true" class="pointer-events-none mx-auto -mb-6 block aspect-[240/260] w-72 [image-rendering:pixelated] lg:absolute lg:-top-20 lg:-right-10 lg:mb-0 lg:w-[600px]"></canvas>
+    <div class="relative lg:max-w-xl">
+      <h1 class="font-display text-7xl leading-none uppercase sm:text-8xl"><span class="text-primary">Bloody</span><br />Harness</h1>
+      <p class="mt-8 text-base/8">
+        One {{ mark("fast, native") }} app for all your AI models and {{ mark("coding agents") }},
+        on {{ mark("every machine") }} you work on.
+      </p>
+      <p class="mt-6 text-sm/6 text-muted-foreground">Free and open source, for macOS and Linux. No browser engine inside, no account with us, no telemetry.</p>
+      <div class="mt-10 flex flex-wrap items-center gap-x-7 gap-y-4 text-sm">
+        <a href="#install" hx-boost="false" class="btn btn-primary btn-lg">Install</a>
+        {{ out(site.repo, "Source on GitHub ↗") }}
+      </div>
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-6xl px-6 pb-16" aria-label="The app">
+    {{ shot("thread", true) }}
+  </section>
+
+  <section aria-label="Speed and size, in short">
+    <div class="bg-primary text-primary-foreground">
+      <div class="mx-auto max-w-6xl px-6 pt-12 pb-8 lg:pt-16">
+        <dl class="grid grid-cols-2 gap-x-8 gap-y-10 lg:grid-cols-4">
+          {% for n in home.numbers %}
+          <div class="flex flex-col-reverse justify-end gap-3">
+            <dt class="max-w-56 text-xs/5 font-medium">{{ n.label }}</dt>
+            <dd data-count class="font-display text-5xl tabular-nums lg:text-7xl">{{ n.value }}</dd>
+          </div>
+          {% endfor %}
+        </dl>
+        <p class="mt-10 text-sm font-medium"><a href="#speed" hx-boost="false" class="underline underline-offset-4 hover:no-underline">Why it's so fast and small ↓</a></p>
+      </div>
+    </div>
+    <canvas data-drips height="48" aria-hidden="true" class="pointer-events-none -mt-px block h-36 w-full [image-rendering:pixelated]"></canvas>
+  </section>
+
+  <section id="models" class="{{ row }}">
+    {% call intro("Your models", "models") %}
+      <p>Bring your own keys, and talk to any model from one place. Run many threads at once, and attach files and pictures.</p>
+      <p>Go back and answer again, or branch off into a new thread, without losing what was there.</p>
+    {% endcall %}
+    {{ shot("chat") }}
+    <div class="grid gap-x-6 gap-y-10 sm:grid-cols-3 lg:col-span-2" data-row>{{ shot("providers") }}{{ shot("models") }}{{ shot("queue") }}</div>
+  </section>
+
+  <section id="projects" class="{{ row }}">
+    {% call intro("Your projects", "projects") %}
+      <p>Models read, edit and run things in your folders. You choose what they may do without asking.</p>
+      <p>Changes, files and terminals open beside the conversation, so you can check the work where it happens.</p>
+    {% endcall %}
+    <div class="space-y-10">{{ shot("changes") }}{{ shot("files") }}</div>
+    <div class="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:col-span-2" data-row>{{ shot("question") }}{{ shot("rules") }}</div>
+  </section>
+
+  <section id="agents" class="{{ row }}">
+    {% call intro("Your coding agents", "agents") %}
+      <p>Run Claude Code, Codex and OpenCode side by side, with the logins you already have.</p>
+      <p>Others work too, if they speak the {{ out("https://agentclientprotocol.com", "Agent Client Protocol") }}.</p>
+    {% endcall %}
+    {{ shot("agent") }}
+    <div class="grid gap-x-6 gap-y-10 sm:grid-cols-3 lg:col-span-2" data-row>{{ shot("harnesses") }}{{ shot("kinds") }}{{ shot("updates") }}</div>
+  </section>
+
+  <section id="machines" class="{{ row }}">
+    {% call intro("Your machines", "machines") %}
+      <p>Work on servers over SSH and in Docker or Podman containers, also on those servers. All threads are in one list.</p>
+      <p>Once you say yes, the app puts its small server there. It downloads just the one that fits, {{ home.app.server.from }} to {{ home.app.server.to }} MB, and checks it. The other machine needs no internet for that.</p>
+    {% endcall %}
+    {{ shot("machines") }}
+    <div class="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:col-span-2" data-row>{{ shot("machine") }}{{ shot("containers") }}</div>
+  </section>
+
+  <section class="{{ row }}">
+    {% call intro("Close the window. It keeps working.") %}
+      <p>The window only shows things. A separate server holds your threads and talks to the models.</p>
+      <p>Close the app in the middle of a reply, and the rest is there when you come back.</p>
+    {% endcall %}
+    <div data-keeps-going>
+      <div class="grid gap-px border border-border bg-border sm:grid-cols-2">
+        <div class="flex h-80 flex-col bg-surface p-5 text-sm/6">
+          <div class="mb-4 text-xs text-muted-foreground">bloodyharness</div>
+          <div data-window class="min-h-0 flex-1 overflow-hidden"><span data-reply></span><span class="ml-0.5 inline-block h-4 w-2 translate-y-0.5 bg-primary" aria-hidden="true"></span></div>
+          <div data-closed hidden class="my-auto text-center text-muted-foreground">The window is closed.</div>
+        </div>
+        <div class="h-80 overflow-hidden bg-background p-5 text-sm/7">
+          <div class="mb-3 text-xs text-muted-foreground">bloodyharness-server</div>
+          <div data-log></div>
+        </div>
+      </div>
+      <div class="mt-4 flex flex-wrap items-center gap-5">
+        <button type="button" data-toggle class="btn btn-outline">Close the window</button>
+        <span class="text-xs text-muted-foreground">A sketch of how it behaves, not a recording.</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="way" class="mx-auto max-w-6xl scroll-mt-8 px-6 py-16 lg:py-20">
+    {% call intro("Your tools, your way") %}
+      <p class="max-w-xl">Connect MCP servers, save the prompts you repeat, and make it look the way you like.</p>
+    {% endcall %}
+    <div class="mt-10 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3" data-row>{{ shot("mcp") }}{{ shot("prompts") }}{{ shot("palette") }}{{ shot("shortcuts") }}{{ shot("chat-light") }}{{ shot("appearance-light") }}</div>
+  </section>
+
+  <section id="reports" class="{{ row }}">
+    {% call intro("What you use", "reports") %}
+      <p>See where the tokens go, on every machine, for as long as you like. Export it if you need it elsewhere.</p>
+      <p>What other agents say about their costs is counted apart.</p>
+    {% endcall %}
+    {{ shot("reports") }}
+  </section>
+
+  <section id="speed" class="{{ row }}">
+    {% call intro("Fast and small, all the way down", "speed") %}
+      <p>It's written in {{ out("https://blood-lang.org", "Blood") }}, down to the pixels, and compiled to machine code.</p>
+      <p>Two small programs do everything. Together they are a download of {{ home.app.download }} MB.</p>
+    {% endcall %}
+    <div class="space-y-16 text-sm/6">
+      <div data-opening="{{ home.app.startMs }}">
+        <div class="relative overflow-hidden rounded-lg border border-border bg-surface">
+          <img data-app src="{{ home.shots.thread.src }}" alt="" width="2560" height="1600" class="block h-auto w-full" />
+        </div>
+        <div class="mt-4 flex flex-wrap items-center gap-x-6 gap-y-3">
+          <button type="button" data-start class="btn btn-outline">Start it again</button>
+          <span data-clock class="font-display text-3xl tabular-nums text-primary">{{ home.app.start }}</span>
+          <span class="text-xs/5 text-muted-foreground">A picture that waits as long as the app did when we measured it, from start to a window with 1,000 threads in its list.</span>
+        </div>
+      </div>
+
+      <div>
+        <h3 class="font-medium">All {{ home.app.total }} MB of the Mac app</h3>
+        <div class="mt-6 flex h-10 gap-0.5" aria-hidden="true">
+          {% for b in home.bundle %}<div data-grow class="{{ b.tone }} min-w-0.5" style="width: {{ b.width }}%"></div>{% endfor %}
+        </div>
+        <dl class="mt-8">
+          {% for b in home.bundle %}
+          <div class="grid grid-cols-[1fr_auto] gap-x-6 border-b border-border py-4 first:pt-0">
+            <dt class="flex items-baseline gap-3"><span class="size-2.5 shrink-0 {{ b.tone }}" aria-hidden="true"></span><span>{{ b.name }}{% if b.note %}<span class="block text-muted-foreground">{{ b.note }}</span>{% endif %}</span></dt>
+            <dd class="tabular-nums">{{ b.mb }}</dd>
+          </div>
+          {% endfor %}
+        </dl>
+      </div>
+
+      <div>
+        <h3 class="font-medium">A whole app, smaller than their command lines</h3>
+        {% for g in home.sizes %}
+        <h4 id="sizes-{{ loop.index }}" class="mt-8 text-xs text-muted-foreground">{{ g.group }}</h4>
+        <ul class="mt-3 space-y-5" aria-labelledby="sizes-{{ loop.index }}">
+          {% for a in g.apps %}
+          <li>
+            <div class="flex items-baseline justify-between gap-x-4">
+              <span><span class="mr-3 font-medium">{{ a.name }}</span><span class="text-xs text-muted-foreground">{% if a.version %}{{ a.version }}, {% endif %}{{ a.built }}</span></span>
+              <span class="shrink-0 tabular-nums">{{ a.mb }}</span>
+            </div>
+            <div data-grow class="mt-2 h-3 rounded-r-sm {{ 'bg-primary' if a.ours else 'bg-muted-foreground/60' }}" style="width: {{ a.width }}%"></div>
+          </li>
+          {% endfor %}
+        </ul>
+        {% endfor %}
+        <p class="mt-6 text-xs/5 text-muted-foreground">Installed size on a Mac with Apple silicon, 28 December 2026. Desktop apps are their makers' downloads, unpacked and added up. Command lines are the unpacked sizes of their official packages. They aren't equals: Claude and Codex desktop are whole chat apps too, and BloodyHarness uses the agents you have installed, which add their own size.</p>
+      </div>
+
+      <div>
+        <h3 class="font-medium">Measured</h3>
+        <dl class="mt-6">
+          {% for m in home.measured %}
+          <div class="grid grid-cols-[1fr_auto] gap-x-6 border-b border-border py-4 first:pt-0"><dt class="text-muted-foreground">{{ m.what }}</dt><dd class="tabular-nums">{{ m.value }}</dd></div>
+          {% endfor %}
+        </dl>
+        <p class="mt-6 text-xs/5 text-muted-foreground">Our own measurements of the Mac app on {{ home.app.measured.on }}, on an {{ home.app.measured.mac }}, with 1,000 made-up threads. Each is the middle one of several, or the smallest and the largest. Memory is what Activity Monitor shows. The very first start after installing takes longer, because macOS checks new programs. We didn't time the other apps or measure their memory.</p>
+      </div>
+
+      <div>
+        <h3 class="font-medium">Why</h3>
+        <dl class="mt-6">
+          {% for s in home.savings %}
+          <div class="grid gap-x-6 gap-y-1 border-b border-border py-5 first:pt-0 sm:grid-cols-[14rem_1fr]"><dt>{{ s.what }}</dt><dd class="text-muted-foreground">{{ s.how }}</dd></div>
+          {% endfor %}
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section id="install" class="{{ row }}">
+    {% call intro("Install") %}
+      <p>One line on macOS and Linux. It takes the newest release for your system, checks it and needs no administrator rights. Run it again to update: your threads and settings stay.</p>
+      <p>Or take the file by hand from the {{ out(site.repo + "/releases", "releases page") }}. macOS then stops the first start, because we don't pay for Apple's check: choose <span class="text-foreground">Open Anyway</span> in System Settings, under Privacy &amp; Security.</p>
+    {% endcall %}
+    <div class="space-y-8 text-sm/6">
+      <div class="space-y-3"><h3 class="font-medium">In a terminal</h3>{{ command(site.install) }}
+        <p class="text-xs/5 text-muted-foreground">{{ out(site.repo + "/blob/main/install.sh", "Read the script") }} first, if you like. On macOS the app goes to Applications. On Linux it goes to ~/.local, with a menu entry and the command <code class="text-foreground">bloodyharness</code>.</p></div>
+      <div class="space-y-3"><h3 class="font-medium">Or build it <span class="font-normal text-muted-foreground">with {{ out("https://blood-lang.org", "Blood") }}</span></h3>{{ command("git clone " + site.repo + " && cd bloodyharness") }}
+        <p class="pt-3 text-muted-foreground">macOS, with Xcode's command line tools</p>{{ command("scripts/build-app.sh && open build/BloodyHarness.app") }}
+        <p class="pt-3 text-muted-foreground">Linux, with a Vulkan driver and curl</p>{{ command("scripts/app-on-linux.sh && build/BloodyHarness/bloodyharness") }}</div>
+      <p class="text-muted-foreground">Add <code class="text-foreground">--demo</code> to the program to look around first, with pretend accounts and replies.</p>
+    </div>
+  </section>
+
+  <section id="status" class="{{ row }}">
+    {% call intro("Early release") %}
+      <p>Chat, coding agents, remote machines, containers, files and terminals are used and tested by hand on macOS and Arch Linux.</p>
+      <p>It is young, so expect some bugs, and please {{ out(site.repo + "/issues", "report them") }}.</p>
+    {% endcall %}
+    <div class="text-sm/6">
+      <dl>
+        {% for s in home.systems %}
+        <div class="grid gap-x-6 gap-y-1 border-b border-border py-5 first:pt-0 sm:grid-cols-[14rem_1fr]"><dt>{{ s.name }}</dt><dd class="text-muted-foreground">{{ s.state }}</dd></div>
+        {% endfor %}
+        {% for s in home.notes %}
+        <div class="grid gap-x-6 gap-y-1 border-b border-border py-5 sm:grid-cols-[14rem_1fr]"><dt>{{ s.what }}</dt><dd class="text-muted-foreground">{{ s.how }}</dd></div>
+        {% endfor %}
+      </dl>
+      <p class="mt-6 text-xs/5 text-muted-foreground">MIT licence. The pictures on this page show the real app, with made-up conversations and numbers.</p>
+    </div>
+  </section>
+</main>
+
+<dialog id="lightbox" class="dialog max-w-[min(80rem,calc((100dvh-9rem)*1.6))] p-3 sm:p-4" data-dialog data-lightbox aria-labelledby="lightbox-title">
+  <img data-picture alt="" class="block h-auto max-h-[calc(100dvh-9rem)] w-full object-contain" />
+  <div class="flex items-center gap-2">
+    <p class="min-w-0 flex-1 text-xs/5 text-muted-foreground"><span id="lightbox-title" data-title class="block font-medium text-foreground"></span><span data-note></span></p>
+    <button type="button" class="btn btn-ghost btn-icon" data-step="-1" aria-label="Previous picture">{{ icon("arrow-left") }}</button>
+    <button type="button" class="btn btn-ghost btn-icon" data-step="1" aria-label="Next picture">{{ icon("arrow-right") }}</button>
+    <button type="button" class="btn btn-ghost btn-icon" data-dialog-close aria-label="Close">{{ icon("x") }}</button>
+  </div>
+</dialog>
+{% endblock %}

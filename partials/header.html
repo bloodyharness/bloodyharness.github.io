@@ -1,0 +1,10 @@
+{% set site = json("data/site.json") %}
+<header class="relative z-10 mx-auto flex max-w-6xl items-center gap-x-7 px-6 py-6 text-sm">
+  <a href="/" class="flex items-center gap-2.5 font-medium"><img src="/favicon.svg" alt="" width="26" height="26" />{{ site.name }}</a>
+  <nav class="ml-auto flex gap-7" aria-label="Main">
+    {% for item in site.nav %}
+    <a href="{{ item.href }}" hx-boost="false" class="hidden text-muted-foreground transition-colors hover:text-foreground md:block">{{ item.title }}</a>
+    {% endfor %}
+    <a href="{{ site.github }}" target="_blank" rel="noopener" class="hover:text-primary">GitHub ↗</a>
+  </nav>
+</header>
