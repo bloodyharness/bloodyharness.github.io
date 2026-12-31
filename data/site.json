@@ -5,6 +5,7 @@
   "github": "https://github.com/bloodyharness",
   "repo": "https://github.com/bloodyharness/bloodyharness",
   "install": "curl -fsSL https://github.com/bloodyharness/bloodyharness/releases/latest/download/install.sh | sh",
+  "uninstall": "curl -fsSL https://github.com/bloodyharness/bloodyharness/releases/latest/download/uninstall.sh | sh",
   "creator": {
     "name": "Suson Waiba",
     "url": "https://susonwaiba.github.io/"
@@ -12,6 +13,8 @@
   "year": 2026,
   "features": [
     "Claude Code, Codex, OpenCode and agents that speak the Agent Client Protocol, side by side",
+    "Cards for subagents, which show what each one does",
+    "Persistent agents with their own folder, notes and instructions",
     "Chat with OpenAI, Anthropic, Google, Ollama and compatible servers, with your own keys",
     "Files, changes and terminals beside the conversation",
     "Permissions for edits and commands",

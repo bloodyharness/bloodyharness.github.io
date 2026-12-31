@@ -31,7 +31,7 @@
     "queue": {
       "src": "/screens/queue.avif",
       "title": "Queue what comes next",
-      "note": "Write ahead while a reply is running. Reorder, edit or send at once.",
+      "note": "Write ahead while a reply is running. Reorder, edit or send at once. If the queue stops, it says why.",
       "alt": "Three messages wait in a queue under a stopped reply.",
       "wide": false
     },
@@ -70,6 +70,27 @@
       "alt": "A Claude Code thread asks whether it may edit parser.c, with its plan of three steps below.",
       "wide": true
     },
+    "subagents": {
+      "src": "/screens/subagents.avif",
+      "title": "Subagents at work",
+      "note": "Each has a card that says what it does now. Open it to see its calls. Many also take messages while they work.",
+      "alt": "An OpenCode thread with four subagents. One is done, and three are working, each with its time and task.",
+      "wide": true
+    },
+    "team": {
+      "src": "/screens/team.avif",
+      "title": "You pass it on",
+      "note": "Work, messages and reports go from one to another only when you click.",
+      "alt": "A persistent agent called business has written a plan and asks whether it may delegate a spec to another one, with buttons to allow it, choose another agent or refuse.",
+      "wide": true
+    },
+    "persona": {
+      "src": "/screens/persona.avif",
+      "title": "Choose a start",
+      "note": "Seven roles, or an empty one. All of it is text in the folder, for you to change.",
+      "alt": "The page of a persistent agent with the roles Main, Business, Research, Spec, Planner, Review, Writer and Empty.",
+      "wide": false
+    },
     "harnesses": {
       "src": "/screens/harnesses.avif",
       "title": "Side by side",
@@ -101,7 +122,7 @@
     "machine": {
       "src": "/screens/machine.avif",
       "title": "Add a server",
-      "note": "Type what you would type after ssh. Machines in between work too.",
+      "note": "Type what you would type after ssh, with a port if it needs one. Machines in between work too.",
       "alt": "The form to add a machine through SSH.",
       "wide": false
     },
@@ -122,8 +143,8 @@
     "palette": {
       "src": "/screens/palette.avif",
       "title": "Search everything",
-      "note": "Threads, messages and commands, from one key.",
-      "alt": "The search box has found two threads and a message.",
+      "note": "Threads, messages, commands and settings, from one key.",
+      "alt": "The search box has found a thread, a setting and two messages about a theme.",
       "wide": false
     },
     "prompts": {
@@ -137,8 +158,9 @@
       "src": "/screens/shortcuts.avif",
       "title": "Hands on the keyboard",
       "note": "New thread, files, changes, terminals: there is a key for it.",
-      "alt": "The list of keyboard shortcuts.",
-      "wide": false
+      "alt": "The list of keyboard shortcuts in two columns, in groups such as threads, files and terminals.",
+      "wide": false,
+      "larger": true
     },
     "chat-light": {
       "src": "/screens/chat-light.avif",
@@ -147,8 +169,8 @@
       "alt": "The chat about Unix sockets in the light theme.",
       "wide": false
     },
-    "appearance-light": {
-      "src": "/screens/appearance-light.avif",
+    "appearance": {
+      "src": "/screens/appearance.avif",
       "title": "Your fonts, your sizes",
       "note": "For your messages, replies, headings and code.",
       "alt": "The appearance page with theme, fonts and text sizes.",

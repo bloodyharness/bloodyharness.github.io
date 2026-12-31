@@ -31,8 +31,8 @@
 <figure data-rise>
   <button type="button" data-shot data-title="{{ s.title }}" data-note="{{ s.note }}" commandfor="lightbox" command="show-modal" aria-label="Enlarge: {{ s.title }}"
     class="relative block w-full cursor-zoom-in overflow-hidden rounded-lg border border-border transition duration-300 outline-none hover:-translate-y-1 hover:border-primary hover:shadow-[0_18px_60px_-20px] hover:shadow-primary/50 motion-reduce:hover:translate-y-0 focus-visible:ring-2 focus-visible:ring-ring">
-    <img src="{{ s.src }}" alt="{{ s.alt }}" width="{{ 2560 if s.wide else 1600 }}" height="{{ 1600 if s.wide else 1280 }}"{% if eager %} fetchpriority="high"{% else %} loading="lazy"{% endif %} decoding="async" class="block h-auto w-full" />
-    <span class="absolute flex justify-between {{ 'top-[1.35%] left-[1.1%] w-[4%]' if s.wide else 'top-[1.6%] left-[1.8%] w-[6.4%]' }}" aria-hidden="true">{% for i in range(3) %}<span class="aspect-square w-[24%] rounded-full bg-muted-foreground/50"></span>{% endfor %}</span>
+    <img src="{{ s.src }}" alt="{{ s.alt }}" width="{{ 2560 if s.wide else (2000 if s.larger else 1600) }}" height="{{ 1600 if (s.wide or s.larger) else 1280 }}"{% if eager %} fetchpriority="high"{% else %} loading="lazy"{% endif %} decoding="async" class="block h-auto w-full" />
+    <span class="absolute flex justify-between {{ 'top-[1.35%] left-[1.1%] w-[4%]' if s.wide else ('top-[1.28%] left-[1.44%] w-[5.12%]' if s.larger else 'top-[1.6%] left-[1.8%] w-[6.4%]') }}" aria-hidden="true">{% for i in range(3) %}<span class="aspect-square w-[24%] rounded-full bg-muted-foreground/50"></span>{% endfor %}</span>
   </button>
   <figcaption class="mt-3 text-xs/5 text-muted-foreground"><span class="font-medium text-foreground">{{ s.title }}.</span> {{ s.note }}</figcaption>
 </figure>
@@ -126,15 +126,25 @@
     {% call intro("Your coding agents", "agents") %}
       <p>Run Claude Code, Codex and OpenCode side by side, with the logins you already have.</p>
       <p>Others work too, if they speak the {{ out("https://agentclientprotocol.com", "Agent Client Protocol") }}.</p>
+      <p>What Claude Code still runs after its reply is named in a bar, and you can end it there.</p>
     {% endcall %}
-    {{ shot("agent") }}
+    <div class="space-y-10">{{ shot("agent") }}{{ shot("subagents") }}</div>
     <div class="grid gap-x-6 gap-y-10 sm:grid-cols-3 lg:col-span-2" data-row>{{ shot("harnesses") }}{{ shot("kinds") }}{{ shot("updates") }}</div>
+  </section>
+
+  <section id="persistent-agents" class="{{ row }}">
+    {% call intro("Agents that remember", "team") %}
+      <p>A persistent agent lives in a folder of its own, with its instructions and its notes. Open it again, and it goes on where it was.</p>
+      <p>Put several into a group, and they suggest work to each other and to your projects. Nothing is passed on without your click.</p>
+      <p>They run on your models, or on the coding agents you have. This part is new, so look at what they do.</p>
+    {% endcall %}
+    <div class="space-y-10">{{ shot("team") }}{{ shot("persona") }}</div>
   </section>
 
   <section id="machines" class="{{ row }}">
     {% call intro("Your machines", "machines") %}
       <p>Work on servers over SSH and in Docker or Podman containers, also on those servers. All threads are in one list.</p>
-      <p>Once you say yes, the app puts its small server there. It downloads just the one that fits, {{ home.app.server.from }} to {{ home.app.server.to }} MB, and checks it. The other machine needs no internet for that.</p>
+      <p>Once you say yes, a small server is installed there. The machine downloads just the one that fits, {{ home.app.server.from }} to {{ home.app.server.to }} MB, and it is checked. If the machine can't download it, the app sends it through SSH.</p>
     {% endcall %}
     {{ shot("machines") }}
     <div class="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:col-span-2" data-row>{{ shot("machine") }}{{ shot("containers") }}</div>
@@ -168,7 +178,7 @@
     {% call intro("Your tools, your way") %}
       <p class="max-w-xl">Connect MCP servers, save the prompts you repeat, and make it look the way you like.</p>
     {% endcall %}
-    <div class="mt-10 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3" data-row>{{ shot("mcp") }}{{ shot("prompts") }}{{ shot("palette") }}{{ shot("shortcuts") }}{{ shot("chat-light") }}{{ shot("appearance-light") }}</div>
+    <div class="mt-10 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3" data-row>{{ shot("mcp") }}{{ shot("prompts") }}{{ shot("palette") }}{{ shot("shortcuts") }}{{ shot("chat-light") }}{{ shot("appearance") }}</div>
   </section>
 
   <section id="reports" class="{{ row }}">
@@ -253,7 +263,7 @@
 
   <section id="install" class="{{ row }}">
     {% call intro("Install") %}
-      <p>One line on macOS and Linux. It takes the newest release for your system, checks it and needs no administrator rights. Run it again to update: your threads and settings stay.</p>
+      <p>One line on macOS and Linux. It takes the newest release for your system, checks it and needs no administrator rights. Run it again to update: your threads and settings stay. {{ out(site.repo + "/blob/main/CHANGELOG.md", "What changed") }} is on GitHub.</p>
       <p>Or take the file by hand from the {{ out(site.repo + "/releases", "releases page") }}. macOS then stops the first start, because we don't pay for Apple's check: choose <span class="text-foreground">Open Anyway</span> in System Settings, under Privacy &amp; Security.</p>
     {% endcall %}
     <div class="space-y-8 text-sm/6">
@@ -262,6 +272,8 @@
       <div class="space-y-3"><h3 class="font-medium">Or build it <span class="font-normal text-muted-foreground">with {{ out("https://blood-lang.org", "Blood") }}</span></h3>{{ command("git clone " + site.repo + " && cd bloodyharness") }}
         <p class="pt-3 text-muted-foreground">macOS, with Xcode's command line tools</p>{{ command("scripts/build-app.sh && open build/BloodyHarness.app") }}
         <p class="pt-3 text-muted-foreground">Linux, with a Vulkan driver and curl</p>{{ command("scripts/app-on-linux.sh && build/BloodyHarness/bloodyharness") }}</div>
+      <div class="space-y-3"><h3 class="font-medium">To remove it</h3>{{ command(site.uninstall) }}
+        <p class="text-xs/5 text-muted-foreground">Close the app first. {{ out(site.repo + "/blob/main/uninstall.sh", "The script") }} stops the server and removes the app. Your threads, settings and keys stay in ~/.bloodyharness/, and it says how to delete them. Servers on other machines stay, too.</p></div>
       <p class="text-muted-foreground">Add <code class="text-foreground">--demo</code> to the program to look around first, with pretend accounts and replies.</p>
     </div>
   </section>

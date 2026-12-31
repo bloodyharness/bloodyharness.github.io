@@ -1,5 +1,5 @@
 diff --git a/packages/app/memory_harnesses.blood b/packages/app/memory_harnesses.blood
-index f1c3958f..0b0d1b4b 100644
+index f1c3958..0b0d1b4 100644
 --- a/packages/app/memory_harnesses.blood
 +++ b/packages/app/memory_harnesses.blood
 @@ -133,16 +133,16 @@ priv fn use_harness(kind: protocol.HarnessToolKind, title: str, path: str, outpu
@@ -22,11 +22,24 @@ index f1c3958f..0b0d1b4b 100644
      edit.call.asks = true
      edit.call.detail.reason = "The harness asks"
      edit.call.detail.choices = [
+diff --git a/packages/app/memory_projects.blood b/packages/app/memory_projects.blood
+index efd1ae0..7d75584 100644
+--- a/packages/app/memory_projects.blood
++++ b/packages/app/memory_projects.blood
+@@ -188,7 +188,7 @@ fn MemoryWorld.in_sandbox(w: MemoryWorld, call_id: str) -> Option<bool> {
+ fn MemoryWorld.allows_call(w: MemoryWorld, i: u64, part: u64, c: MemoryCall) -> bool {
+     let t = w.threads[i]
+     let .ToolCall { tool, .. } = t.messages[t.messages.len() - 1].parts[part].body else { return false }
+-    if tool == protocol.ASK_USER { return false }
++    if tool == protocol.ASK_USER || tool == "delegate_task" { return false }
+     let project = protocol.Permissions {}
+     if t.project_id is .Some(id) && w.projects.find({ p => p.id == id }) is .Some(p) { project = p.permissions.clone() }
+     // A harness decides itself when it asks.
 diff --git a/packages/app/memory_tools.blood b/packages/app/memory_tools.blood
-index 59cc4a0d..7eec06d2 100644
+index 9185359..6eb817f 100644
 --- a/packages/app/memory_tools.blood
 +++ b/packages/app/memory_tools.blood
-@@ -137,7 +137,7 @@ pub fn MemoryWorld.showcase() -> MemoryWorld {
+@@ -139,7 +139,7 @@ pub fn MemoryWorld.showcase() -> MemoryWorld {
      w.accounts[0].models.models.push(protocol.ModelInfo { id: HANDY.clone(), name: "Handy (uses tools)" })
      let all = w.tool_thread("Fix the negative number test", "The test for negative numbers fails. Can you fix it?")
      w.add_part(all, .Reasoning { text: "**Finding the cause**\n\nThe test expects -12 and gets 0. I'll read the parser and run the test." })
@@ -35,7 +48,7 @@ index 59cc4a0d..7eec06d2 100644
      w.add_call(all, use_path("read", "src/parser.c", SOURCE))
      w.add_call(all, use_path("list", ".", "Makefile\nsrc/\ntest/\n"))
      w.add_call(all, MemoryUse { tool: "search", arguments: std.json.encode(SearchOf { pattern: "parse_number", path: "src" }), call: MemoryCall { detail: protocol.ToolDetail { question: "src", output: "src/parser.c:5: static int parse_number(struct parser *p)\n" } } })
-@@ -145,27 +145,20 @@ pub fn MemoryWorld.showcase() -> MemoryWorld {
+@@ -147,27 +147,20 @@ pub fn MemoryWorld.showcase() -> MemoryWorld {
      w.add_part(all, .Text { text: "The sign is never read. I'll fix that, and note it in the change log." })
      w.add_call(all, use_edit("src/parser.c", PARSER_DIFF))
      let log = use_edit("CHANGES.md", "@@ -1,2 +1,3 @@\n # Changes\n \n+- Negative numbers are read again\n")
@@ -65,21 +78,12 @@ index 59cc4a0d..7eec06d2 100644
      w.active.push(MemoryReply { thread_id, pieces: [], steps: .Some(say("Done. The folder is clean.")) })
      w.begin_calls(waits, [move u])
      w
-@@ -184,7 +177,7 @@ fn MemoryWorld.add_mcp_question(mut w: MemoryWorld, about: str = "Creates an iss
- }
- 
- /// A thread with a question and the start of a reply.
--priv fn MemoryWorld.tool_thread(mut w: MemoryWorld, title: str, question: str) -> u64 {
-+fn MemoryWorld.tool_thread(mut w: MemoryWorld, title: str, question: str) -> u64 {
-     let id = w.new_id("thread")
-     w.now += 60000
-     w.threads.push(protocol.Thread {
 diff --git a/packages/app/stage.blood b/packages/app/stage.blood
 new file mode 100644
-index 00000000..3544940a
+index 0000000..1621349
 --- /dev/null
 +++ b/packages/app/stage.blood
-@@ -0,0 +1,90 @@
+@@ -0,0 +1,134 @@
 +/// The demo world, dressed for pictures.
 +namespace app
 +
@@ -106,6 +110,7 @@ index 00000000..3544940a
 +    ]
 +    w.problems = []
 +    w.reword("Explain Unix sockets", "What is a Unix socket, and when would I use one instead of TCP?", SOCKETS)
++    w.reword("Add a dark theme", "Please add a dark theme that follows the system", "The app has a dark theme now. It changes with the system, and the maps are darker too.")
 +    for t in mut w.threads {
 +        if t.title == "Rename my variables" { t.title = "Name things in Nepali"; t.model = "quick" }
 +        if t.title == "Compare three guest houses" {
@@ -164,17 +169,60 @@ index 00000000..3544940a
 +/// The same on another machine, with other work.
 +pub fn MemoryWorld.elsewhere(move w: MemoryWorld) -> MemoryWorld {
 +    w.threads.retain({ t => t.title != "Read signed numbers" })
++    w.reword("Add a dark theme", "Can the build run on ARM?", "Yes, once the image is made for both.")
 +    w.active = []
 +    for t in mut w.threads {
-+        t.title = match t.title { "Plan a weekend in Kathmandu" => "Tidy the log folder", "Explain Unix sockets" => "Why is the disk full?", "Name things in Nepali" => "Speed up the nightly build", _ => t.title.clone() }
++        t.title = match t.title { "Plan a weekend in Kathmandu" => "Tidy the log folder", "Explain Unix sockets" => "Why is the disk full?", "Name things in Nepali" => "Speed up the nightly build", "Add a dark theme" => "Move the build to ARM", _ => t.title.clone() }
 +    }
 +    w
 +}
++
++/// Three persistent agents of one group. The first has written a plan, and wants to pass work on.
++pub fn MemoryWorld.with_team(move w: MemoryWorld) -> MemoryWorld {
++    let home = w.folders.home.clone()
++    for (id, name, rank) in [("team-1", "business", 1u64), ("team-2", "spec", 2), ("team-3", "planner", 3)] {
++        w.folders.paths.push("$home/agents/$name")
++        w.projects.push(protocol.Project { id: id.clone(), name: name.clone(), path: "$home/agents/$name", created_at: w.now, persistent_agent: .Some(protocol.PersistentAgent { group: "Shop", rank }) })
++    }
++    w.threads.retain({ t => t.title != "Read signed numbers" && t.title != "Clean up the build folder" })
++    let old = w.tool_thread("Compare ways to pay", "Which ways to pay should the shop offer?")
++    w.threads[old].project_id = .Some("team-1")
++    w.add_part(old, .Text { text: "Cards and cash on delivery. The reasons are in work/payments.md." })
++    let end = w.threads[old].messages.len() - 1
++    w.threads[old].messages[end].status = .Complete
++    let i = w.tool_thread("Take orders online", "We want to take orders online. Please plan it, and have it specified.")
++    w.threads[i].project_id = .Some("team-1")
++    w.add_part(i, .Text { text: "I've read my notes on the shop. I'll write the plan first." })
++    for (tool, path, output) in [("read", "STATUS.md", "The shop sells bread and cakes. Orders come by phone.\n"), ("write", "work/business-plan.md", "Written"), ("edit", "LOG.md", "Edited LOG.md.")] {
++        let call = w.new_id("call")
++        w.calls.insert(call.clone(), MemoryCall { detail: protocol.ToolDetail { question: path.clone(), output: output.clone() }, output: output.clone(), path: path.clone() })
++        w.add_part(i, .ToolCall { id: call.clone(), tool: tool.clone(), arguments: "{\"path\":\"$path\"}", state: .Finished })
++        w.add_part(i, .ToolResult { id: call, output: output.clone(), outcome: .Done, cut: false })
++    }
++    w.add_part(i, .Text { text: "The plan is ready: orders until 6 in the evening, pick-up the next morning, payment in the shop. The spec persistent agent can take it from here." })
++    let goal = "Write a spec for the order page from the plan. Say what the customer sees, what the shop gets, and how to test each point."
++    let detail = protocol.ToolDetail {
++        question: "To spec, done by Claude Sonnet 5.6\n\nSpec for the order page\n\n$goal\n\nFiles: work/business-plan.md"
++        reason: "This gives work to another project. What is done there follows the permissions of that project."
++        choices: [protocol.AnswerChoice { id: h.harness.id.clone(), name: h.harness.name.clone(), kind: .AllowOnce } for h in w.harnesses]
++    }
++    let ask = MemoryUse { tool: "delegate_task", arguments: "{\"to\":\"spec\",\"title\":\"Spec for the order page\",\"goal\":\"$goal\",\"files\":[\"work/business-plan.md\"]}", call: MemoryCall { asks: true, detail, output: "It has begun.", takes: 5 } }
++    w.active.push(MemoryReply { thread_id: w.threads[i].id.clone(), pieces: [], steps: .Some(say("Passed on.")) })
++    w.begin_calls(i, [move ask])
++    w
++}
++
++/// A thread whose subagents work since `began`, in the project of the other pictures.
++pub fn MemoryWorld.with_parsers(move w: MemoryWorld, began: i64) -> MemoryWorld {
++    let all = w.with_subagents(began)
++    for t in mut all.threads { if t.title == "Compare three parsers" { t.project_id = .Some("project-1") } }
++    all
++}
 diff --git a/packages/desktop/desktop.blood b/packages/desktop/desktop.blood
-index c3dcf4c8..b2f90a0a 100644
+index 58bdeb6..4553978 100644
 --- a/packages/desktop/desktop.blood
 +++ b/packages/desktop/desktop.blood
-@@ -322,23 +322,128 @@ fn run_connected(quit_after: Option<std.time.Duration>) -> bool needs { ui.Windo
+@@ -382,23 +382,137 @@ fn run_connected(quit_after: Option<std.time.Duration>) -> bool needs { ui.Windo
      }
  }
  
@@ -186,7 +234,7 @@ index c3dcf4c8..b2f90a0a 100644
 -        .Tell { text } => return provide { std.sys.Host } { if (try std.sys.Stdio.write_out(std.bytes.of_str("$text\n"))).is_ok() { 0 } else { 1 } }
 -        .Refuse { text } => { provide { std.sys.Host } { std.sys.Stdio.eprintln("bloodyharness: $text") }; return 2 }
 +
-+fn change(text: str) -> ui.FieldChange { ui.FieldChange { operation: .Paste, selection: ui.FieldSelection {}, text: text.clone() } }
++fn change(text: str) -> ui.FieldChange { ui.FieldChange { operation: .Paste, selection: ui.doc.Selection {}, text: text.clone() } }
 +fn set(move what: app.settings.Msg) -> app.Msg { .Settings { msg: what } }
 +
 +fn id_of(d: app.servers.State, title: str) -> str { for t in d.rooms[0].app.threads { if t.title == title { return t.id.clone() } }; "" }
@@ -210,7 +258,7 @@ index c3dcf4c8..b2f90a0a 100644
 +        ("models", 1) => [.ShowModels]
 +        ("palette", 0) => [.ToggleSidebar, .Open { thread_id: fix }]
 +        ("palette", 1) => [.Palette { msg: .Open { window: 600.0 } }]
-+        ("palette", 2) => [.Palette { msg: .Type { change: change("number") } }]
++        ("palette", 2) => [.Palette { msg: .Type { change: change("theme") } }]
 +        ("question", 0) => [.ToggleSidebar, .Open { thread_id: id_of(d, "Clean up the build folder") }]
 +        ("changes", 0) => [.Open { thread_id: fix }]
 +        ("changes", 1) => [.Files { msg: .ToggleChanges }]
@@ -218,6 +266,11 @@ index c3dcf4c8..b2f90a0a 100644
 +        ("files", 0) => [.Open { thread_id: fix }]
 +        ("files", 1) => [.Files { msg: .Open { path: "test/parser_test.c", line: .None } }, .Panel { msg: .Show { panel: .Terminals, on: true } }]
 +        ("agent", 0) => [.Open { thread_id: id_of(d, "Read signed numbers") }]
++        ("subagents", 0) => [.Open { thread_id: id_of(d, "Compare three parsers") }]
++        ("team", 0) => [.Open { thread_id: id_of(d, "Take orders online") }]
++        ("persona", 0) => [.ToggleSidebar, .OpenSettings]
++        ("persona", 1) => [.Projects { msg: .OpenPersistentAgent { project_id: "team-2" } }]
++        ("persona", 2) => [set(.PersistentAgents { msg: .ChooseRole { id: "spec" } })]
 +        ("machines", 0) => [.Open { thread_id: fix }, .Servers { msg: .ShowMachines }]
 +        ("containers", 0) => [.ToggleSidebar, .Servers { msg: .AddProject }]
 +        ("containers", 1) => [.Servers { msg: .AddContainer }]
@@ -307,7 +360,11 @@ index c3dcf4c8..b2f90a0a 100644
 +pub fn main() -> u8 {
 +    provide { ui.WindowHost, ui.desktop.Host.Live, system.Desktop, std.sys.Host } {
 +        let args = std.os.args()
-+        let w = app.servers.MemoryServers.of(app.MemoryWorld.showcase_with_projects().with_harnesses().with_prompts().dressed().with_terminal().with_good_mcp())
++        let own = app.MemoryWorld.showcase_with_projects().with_harnesses().with_prompts().dressed().with_terminal().with_good_mcp()
++        // These would change the list of threads in every other picture.
++        if args[0] == "subagents" { own = own.with_parsers(std.sys.Clock.wall().ns / 1000000 - 73000) }
++        if args[0] == "team" || args[0] == "persona" { own = own.with_team() }
++        let w = app.servers.MemoryServers.of(own)
 +        w.add("build-box", app.MemoryWorld.demo_with_projects().with_harnesses().dressed().elsewhere())
 +        w.add("gpu-node", app.MemoryWorld {})
 +        w.containers = [
@@ -319,3 +376,15 @@ index c3dcf4c8..b2f90a0a 100644
      }
 +    0
  }
+diff --git a/packages/desktop/package.blood b/packages/desktop/package.blood
+index 541e524..8429d40 100644
+--- a/packages/desktop/package.blood
++++ b/packages/desktop/package.blood
+@@ -12,6 +12,7 @@ Package {
+         Dep { name: "system", source: .Path { path: "../system" }, allow_ffi: true }
+         Dep { name: "image", source: .Blood }
+         Dep { name: "ui", source: .Blood, allow_ffi: true, allow_callbacks: ["blood_ui_live_relayout_cb"] }
++        Dep { name: "ui.doc", source: .Blood }
+         Dep { name: "ui.app", source: .Blood, allow_ffi: true }
+         Dep { name: "ui.desktop", source: .Blood, allow_ffi: true }
+     ]

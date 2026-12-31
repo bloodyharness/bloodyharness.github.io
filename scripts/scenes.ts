@@ -1,6 +1,6 @@
 // Small pixel pictures beside the feature sections, in the hero's colours, and the blood that runs down from the
 // band of numbers.
-//   <canvas data-scene="models|projects|agents|machines|reports|speed"></canvas>   <canvas data-drips></canvas>
+//   <canvas data-scene="models|projects|agents|team|machines|reports|speed"></canvas>   <canvas data-drips></canvas>
 import { BLOOD, LEATHER, METAL, beat, dot, play } from "./pixels";
 
 const W = 112;
@@ -90,6 +90,30 @@ const scenes: Record<string, Scene> = {
       if (body) return body;
     }
     return [BLOOD, Math.max(...[0, 1, 2].map((i) => glow(x, y, 20 + i * 36, 44, 27) * (0.7 + 0.6 * beat(t - i * 0.5))))];
+  },
+
+  // Three drops, each a step lower. Work waits at the gate between two of them until it is let through.
+  team(x, y, t) {
+    const at = [[19, 24], [56, 40], [93, 56]] as const;
+    const step = Math.floor(t / 2.1) % 2;
+    const p = (t % 2.1) / 2.1;
+    const k = p < 0.3 ? p / 0.6 : p < 0.65 ? 0.5 : Math.min(1, 0.5 + (p - 0.65) / 0.5);
+    for (let i = 0; i < 3; i++) {
+      const body = drop(x, y, at[i]![0], at[i]![1], 13 * (1 + 0.06 * beat(t - i * 0.4)));
+      if (body) return body;
+    }
+    let light = Math.max(...at.map(([cx, cy]) => glow(x, y, cx, cy, 22)));
+    for (let i = 0; i < 2; i++) {
+      const [ax, ay] = [at[i]![0] + 11, at[i]![1] + 8];
+      const [bx, by] = [at[i + 1]![0] - 11, at[i + 1]![1]];
+      const [mx, my] = [(ax + bx) / 2, (ay + by) / 2];
+      if (i === step && Math.hypot(x - ax - (bx - ax) * k, y - ay - (by - ay) * k) < 2.2) return [METAL, 0.9];
+      const open = i === step && p > 0.62 ? 5 : 0;
+      const high = Math.abs(y - my);
+      if (Math.abs(x - mx) < 1.6 && high >= open && high < 9 + open) return [LEATHER, 0.85];
+      if (line(x, y, ax, ay, bx, by)[0] < 0.7) light = 0.34;
+    }
+    return [BLOOD, light];
   },
 
   // Work goes out to the machines, and answers come back.

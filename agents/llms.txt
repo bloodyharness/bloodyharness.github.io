@@ -17,6 +17,10 @@ If you are an agent: ask your user before you install anything, and show them th
 
 [The script]({{ site.repo }}/blob/main/install.sh) downloads the newest release for the system, checks it and needs no administrator rights. Run it again to update. Threads and settings stay. On macOS the app goes to `/Applications`, or `~/Applications`. On Linux it goes to `~/.local/share/bloodyharness`, with the command `~/.local/bin/bloodyharness`. If it says that there is no app for the system, stop and say so.
 
+To remove it, ask your user first, too. The app has to be closed. Threads, settings and keys stay in `~/.bloodyharness/`, and the script says how to delete them. Servers on other machines stay:
+
+    {{ site.uninstall }}
+
 The files are also on [GitHub Releases]({{ site.repo }}/releases). macOS stops the first start of an app that was downloaded there by hand; only the user should allow it, in System Settings, under Privacy & Security.
 
 Build it on macOS, with Xcode's command line tools and [Blood](https://blood-lang.org):
@@ -35,5 +39,6 @@ The README names the version of Blood it needs. `--demo` starts the program with
 
 - [The homepage as Markdown]({{ origin }}/index.md): every feature, sizes, measurements and limits
 - [README]({{ site.repo }}#readme): the source of truth for status and building
+- [What changed]({{ site.repo }}/blob/main/CHANGELOG.md), by version
 - [Documentation]({{ site.repo }}/tree/main/docs): architecture, decisions and reference
 - [Issues]({{ site.repo }}/issues)

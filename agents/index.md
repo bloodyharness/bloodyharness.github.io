@@ -25,17 +25,22 @@ Models read, edit and run things in your folders. You choose what they may do wi
 {{ shots(["changes", "files", "question", "rules"]) }}
 ## Your coding agents
 
-Run Claude Code, Codex and OpenCode side by side, with the logins you already have. Others work too, if they speak the [Agent Client Protocol](https://agentclientprotocol.com).
+Run Claude Code, Codex and OpenCode side by side, with the logins you already have. Others work too, if they speak the [Agent Client Protocol](https://agentclientprotocol.com). What Claude Code still runs after its reply is named in a bar, and you can end it there.
 
-{{ shots(["agent", "kinds", "updates"]) }}
+{{ shots(["agent", "subagents", "kinds", "updates"]) }}
+## Agents that remember
+
+A persistent agent lives in a folder of its own, with its instructions and its notes. Open it again, and it goes on where it was. Put several into a group, and they suggest work to each other and to your projects. Nothing is passed on without your click. They run on your models, or on the coding agents you have. This part is new, so look at what they do.
+
+{{ shots(["team", "persona"]) }}
 ## Your machines
 
-Work on servers over SSH and in Docker or Podman containers, also on those servers. All threads are in one list. Once the user says yes, the app puts its server there. It downloads just the one that fits, {{ home.app.server.from }} to {{ home.app.server.to }} MB, and checks it. The other machine needs no internet for that.
+Work on servers over SSH and in Docker or Podman containers, also on those servers. All threads are in one list. Once the user says yes, a small server is installed there. The machine downloads just the one that fits, {{ home.app.server.from }} to {{ home.app.server.to }} MB, and it is checked. If the machine can't download it, the app sends it through SSH.
 
 {{ shots(["machines", "machine", "containers"]) }}
 ## Your tools, your way
 
-{{ shots(["mcp", "prompts", "palette", "shortcuts", "chat-light", "appearance-light", "reports"]) }}
+{{ shots(["mcp", "prompts", "palette", "shortcuts", "chat-light", "appearance", "reports"]) }}
 ## Size
 
 The Mac app is {{ home.app.total }} MB, its server included, and {{ home.app.download }} MB to download:
@@ -77,5 +82,11 @@ Early release. Chat, coding agents, remote machines, containers, files and termi
 On macOS and Linux:
 
     {{ site.install }}
+
+To remove it, close the app and run this. Threads, settings and keys stay in `~/.bloodyharness/`, and servers on other machines stay, too:
+
+    {{ site.uninstall }}
+
+What changed: {{ site.repo }}/blob/main/CHANGELOG.md
 
 More, also for agents: {{ origin }}/llms.txt
